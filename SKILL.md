@@ -1,9 +1,11 @@
 ---
 name: iphone-duo-layout
-description: Adapt existing Figma frames to iPhone Duo, Huawei HarmonyOS and Android device windows. Use for editable outer and inner display layouts, foldable and tri-fold devices, split windows, fold avoidance, or reviews of AdaptFlow output. Includes Duo templates, Huawei preview presets and a workflow for measured device windows.
+description: Adapt existing Figma frames to iPhone Duo, Huawei HarmonyOS and Android device windows. Use for editable outer and inner display layouts, foldable and tri-fold devices, split windows, fold avoidance, or reviews of AdaptFlow output. Includes Duo templates, Huawei preview presets and a workflow for measured device windows. Updated with iOS 27 Liquid Glass & Edge Rail specs (Sept 2026 HIG) and battle-tested layout rules (v2.0.1–v2.0.7).
 ---
 
 # iPhone Duo Layout
+
+> **Updated September 2026** — Reflects Apple Human Interface Guidelines for iPhone Duo (published Sept 9, 2026) with iOS 27 Liquid Glass & Trailing Edge Rail specifications, plus battle-tested Figma Auto Layout repair rules validated in v2.0.1–v2.0.7.
 
 Use the [Figma checklist](references/figma-checklist.md) to review continuous screen surfaces, fixed composers, floating actions, and the reachability of controls across poses.
 
@@ -52,7 +54,63 @@ The team's workbook `iPhone_Duo_全状态适配规则_设计开发验收矩阵.x
 
 **Page-type mapping.** Plugin profiles map to matrix templates: list-detail → P02, form → P04, chat → P05, dashboard / report / empty state → P01. Templates P03 (搜索/筛选), P06 (图库/媒体), P07 (视频/播放器), P08 (地图), P09 (编辑器), P10 (相机), P11 (商品详情), and P12 (游戏) are not auto-identified; treat them with the manual reflow rules and mark the affected nodes `structure-review`.
 
-### iPhone Duo layout guidance
+### iPhone Duo display specifications (iOS 27 / Sept 2026 HIG)
+
+iPhone Duo uses two official dimension systems. Use the appropriate one for your context:
+
+| System | Outer Portrait | Inner Portrait | Use Case |
+|---|---|---|---|
+| **Logical (default)** | 466 × 678 pt | 669 × 951 pt | UI design, App Store, Safari 27.1+ |
+| **Physical @3x** | — | 626 × 890 pt | Hardware specs, community kits |
+
+**Screen corner radii:** Inner 43 pt (all corners); Outer 50 pt (trailing) / 3 pt (hinge).
+
+**Core postures:** Outer Portrait, Outer Landscape, Inner Portrait, Inner Landscape, Book, Tent, Split View, Arrangement View.
+
+### iOS 27 Trailing Edge Rail specs
+
+iOS 27 on Duo moves chrome off the top/bottom into trailing **edge rails**:
+
+| Display | Rail | Margin | Content |
+|---|---:|---:|---:|
+| Outer Portrait/Landscape | 73 pt | 11 pt | 382 pt / 594 pt |
+| Inner Landscape | 75 pt | 7 pt | 869 pt |
+| Inner Portrait | — | — | Horizontal bars (no edge rail) |
+
+**Rail anatomy (top to bottom):** 37 pt camera/Dynamic Island → 30×30 pt Duo Status Ring (time + battery arc + Wi-Fi + cellular) → 48 pt Liquid Glass Back button (`chevron.backward`) → 12 pt gap → 48 pt toolbar capsule → 48 pt tab capsule (ends 23 pt above bottom).
+
+**Liquid Glass rules:**
+1. Glass belongs to control layer only (never cards, list rows, containers)
+2. Never stack glass on glass (renders muddy)
+3. Design for both transparency slider extremes
+4. Let content stay prominent
+5. Auto light/dark luminance adaptation (no manual toggle)
+
+**Icon fidelity:** Use authentic SF Symbols SVG vectors, never crude hand-drawn shapes. When extracting tabs, take 1 clean icon per tab (skip TEXT, dividers, Home Indicator, duplicates) with SF Symbol fallbacks.
+
+**Clean output:** No yellow crease-zone annotation pills by default; optional subtle 1px dashed line only if explicitly requested.
+
+### Battle-tested Figma Auto Layout repair rules (v2.0.1–v2.0.7)
+
+**Safe legacy chrome detection:** Enforce strict height bounds (status bar ≤ 68 pt, bottom tab bar ≤ 115 pt) and recurse into full-page Auto Layout wrappers.
+
+**Edge Rail safe zone:** `safeRight = targetWidth - railWidth - railMargin - 20`. For Outer Portrait (466 pt): safeRight ≤ 362 pt.
+
+**Shorter-frame vertical layout (`targetHeight < sourceHeight`):**
+- NEVER compress y by scaleY < 1 (causes text overlap)
+- NEVER flip nested Auto Layout children to `layoutPositioning = ABSOLUTE` (collapses hug-sized frames)
+- KEEP nested children inside parent containers
+- SHIFT root-level content upward uniformly (firstContentY - 22) after hiding legacy status bar
+- CLIP overflow naturally at bottom (`clipsContent = true`)
+
+**Narrow-width horizontal collision guard (`safeRight < sourceWidth`):**
+- Scale side-by-side images proportionally with locked aspect ratio
+- Preserve compact width on short CTA pills
+- Maintain ≥ 8 pt below hairline dividers, ≥ 12 pt horizontal clearance between siblings
+
+**Full-bleed images:** Keep `scaleMode: 'FILL'` on widened hero/card IMAGE fills.
+
+### iPhone Duo layout guidance (Apple HIG)
 
 Apple's guidelines for iPhone Duo and for layout come down to a few rules that the presets and checks follow. Cite them when a reviewer asks why a target looks the way it does.
 

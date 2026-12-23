@@ -1,18 +1,99 @@
 # AdaptFlow 折叠屏规则
 
+> **Updated September 2026** — Reflects Apple Human Interface Guidelines for iPhone Duo (published Sept 9, 2026) with iOS 27 Liquid Glass & Trailing Edge Rail specifications, plus battle-tested Figma Auto Layout repair rules validated in v2.0.1–v2.0.7.
+
+## iPhone Duo 尺寸规范 (iOS 27 / Sept 2026 HIG)
+
+### 双尺寸系统
+
+| 系统 | 外屏竖向 | 内屏竖向 | 用途 |
+| --- | --- | --- | --- |
+| **逻辑尺寸（默认）** | 466 × 678 pt | 669 × 951 pt | UI 设计、App Store、Safari 27.1+ |
+| **物理 @3x** | — | 626 × 890 pt | 硬件规格、社区套件 |
+
+**屏幕圆角:** 内屏 43 pt（全部）；外屏 50 pt（尾部）/ 3 pt（铰链侧）。
+
+### iOS 27 侧边轨道规格 (Edge Rail)
+
+| 显示屏 | 轨道宽度 | 边距 | 内容宽度 |
+| --- | ---: | ---: | ---: |
+| 外屏竖向/横向 | 73 pt | 11 pt | 382 pt / 594 pt |
+| 内屏横向 | 75 pt | 7 pt | 869 pt |
+| 内屏竖向 | — | — | 全宽（水平栏） |
+
+**轨道结构（从上到下）:** 37 pt 相机/动态岛 → 30×30 pt Duo 状态环（时间 + 电池弧 + Wi-Fi + 信号）→ 48 pt Liquid Glass 返回按钮 → 12 pt 间隙 → 48 pt 工具栏胶囊 → 48 pt 标签栏胶囊（底部上方 23 pt）。
+
 ## iPhone Duo 适配规则
 
 | 场景 | 规则 |
 | --- | --- |
-| 外屏 | 单栏优先。列表进入详情，表单纵向重排，长内容用滚动与自然换行。通过溢出菜单保留低频操作。给短横屏单独检查键盘、底部操作和弹层。 |
-| 内屏平展 | 按内容实际可用宽度展开列表或侧边栏 + 详情。列表与详情分别设最小宽度。普通长文保持可读行宽，网格按卡片最小宽度排布。 |
+| 外屏 | 单栏优先。列表进入详情，表单纵向重排，长内容用滚动与自然换行。通过溢出菜单保留低频操作。给短横屏单独检查键盘、底部操作和弹层。**强制 73 pt 侧边轨道安全区（safeRight ≤ 382 pt）。** |
+| 内屏平展 | 按内容实际可用宽度展开列表或侧边栏 + 详情。列表与详情分别设最小宽度。普通长文保持可读行宽，网格按卡片最小宽度排布。**横向使用 75 pt 侧边轨道。** |
 | 书本姿态 | 以传入的活动折叠区分隔页面。相关操作与内容留在同区，完整触控区避开分隔。纵向分隔下优先让列表和详情分别处于一侧。 |
 | 桌面姿态 | 对视频、播放、预览等适合的任务，上区展示内容，下区承载触控。区高不足时回退单区。 |
 | 相机或其他遮挡 | 按窗口内实际生效的矩形检查前景。分隔区与局部遮挡分别建模。背景可以铺满，连续滚动可通过软折叠区，实体遮挡需要避开。 |
-| 导航和工具栏 | Duo 外屏和内屏横向用竖向控件，内屏纵向用横向控件。Back、Close 与关键任务操作优先可达。空间不足时，导航任务优先保留目的地，任务型页面优先保留工具动作。|
+| 导航和工具栏 | Duo 外屏和内屏横向用竖向控件，内屏纵向用横向控件。Back、Close 与关键任务操作优先可达。空间不足时，导航任务优先保留目的地，任务型页面优先保留工具动作。**使用 SF Symbol 矢量图标，禁止手绘形状。** |
 | Split View | 每个 App 独立输入当前窗口，控件位于该窗口的物理外侧，左窗靠左、右窗靠右。RTL 按语言调整内容阅读顺序，硬件相关控件位置使用实测物理边缘。 |
 
 规则依据 [Duo HIG](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)、[Apple 设计原则](https://developer.apple.com/design/human-interface-guidelines/design-principles)、[Duo 设计讲解](https://developer.apple.com/videos/play/tech-talks/111466/)、[姿态和保留区](https://developer.apple.com/videos/play/tech-talks/111463/) 与 [工具栏讲解](https://developer.apple.com/videos/play/tech-talks/111462/)。
+
+## Figma 布局与 Auto Layout 修复规则 (v2.0.1–v2.0.7)
+
+以下规则经过 v2.0.1–v2.0.7 版本验证，代表生产环境经过实战检验的布局处理方案。
+
+### 安全的旧版 Chrome 检测
+
+| 元素 | 最大高度 | 目的 |
+| --- | ---: | --- |
+| 状态栏 | ≤ 68 pt | 避免将全页包装器误判为状态栏 |
+| 底部标签栏 | ≤ 115 pt | 避免将页面内容误判为标签栏 |
+
+**规则:** 递归检查全页 Auto Layout 包装 Frame，确保全页包装器不会被错误隐藏为状态栏。
+
+### 严格的侧边轨道安全区
+
+防止前景内容与尾部侧边轨道重叠：
+
+```
+safeRight = targetWidth - railWidth - railMargin - 20
+```
+
+| 目标 | 轨道宽度 | 轨道边距 | 安全右边界 |
+| --- | ---: | ---: | ---: |
+| 外屏竖向 (466 pt) | 73 pt | 11 pt | 362 pt |
+| 外屏横向 (678 pt) | 73 pt | 11 pt | 574 pt |
+| 内屏横向 (951 pt) | 75 pt | 7 pt | 849 pt |
+
+### 短窗口垂直布局处理 (targetHeight < sourceHeight)
+
+适用于 466×678、678×466、951×669、Book、Split 等目标：
+
+| 约束 | 原因 |
+| --- | --- |
+| **禁止** 使用 scaleY < 1 压缩 y 坐标 | 导致垂直文字重叠 |
+| **禁止** 将嵌套 Auto Layout 子项改为 `layoutPositioning = ABSOLUTE` | 导致 hug 尺寸父 Frame 折叠，`clipsContent = true` 隐藏头部/CTA/图片 |
+| **保持** 嵌套子项在父容器内 | 保留 `x/y/width/height`；必要时锁定 Auto Layout Frame 为固定源尺寸 |
+| **平移** 根级前景内容统一向上 | 隐藏旧版状态栏后：`newY = firstContentY - 22`；保持 1:1 垂直间距 |
+| **裁剪** 底部自然溢出 | 目标 Frame 使用 `clipsContent = true` |
+
+### 窄宽度水平碰撞防护 (safeRight < sourceWidth)
+
+适用于外屏竖向 466×678（safeRight ≤ 362 pt）等目标：
+
+| 元素 | 规则 |
+| --- | --- |
+| 并排图片 | 按锁定宽高比等比缩放 |
+| 短 CTA 按钮（如"开始"） | 保持紧凑宽度，不拉伸 |
+| 分割线 | 保持上方文字下方 ≥ 8 pt |
+| 同行兄弟元素 | 强制 ≥ 12 pt 水平间距 |
+
+### 全出血图片背景
+
+| 规则 | 实现 |
+| --- | --- |
+| 保持宽幅英雄/卡片 IMAGE 填充的 `scaleMode: 'FILL'` | 窗口变宽时图片不留空隙 |
+| 检查四边覆盖 | 背景必须覆盖整个目标 Frame |
+| 保留图片裁切意图 | 缩放时保持中心点 |
 
 每次窗口大小、安全区、姿态或活动遮挡发生变化时重新运行规划。用稳定语义 ID 保留路由、列表选中项、滚动锚点、表单草稿、焦点和播放进度。iOS 实现从当前 scene/view 读几何，优先采用系统自适应容器，使用 Xcode 27.1 的 Device Hub 回归开合、旋转、左右分屏。用不同比例检查媒体裁切和固定尺寸导致的留边。 [Apple 技术概览](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo) · [准备指南](https://developer.apple.com/iphone-duo/prepare/) · [开发者资源入口](https://developer.apple.com/iphone-duo/) · [适配讲解](https://developer.apple.com/videos/play/tech-talks/111461/) · [PhoneArena 的兼容模式案例](https://www.phonearena.com/news/iphone-duo-will-make-unoptimized-apps-look-absolutely-hideous_id183203)
 

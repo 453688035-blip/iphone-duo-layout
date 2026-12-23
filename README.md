@@ -4,6 +4,8 @@
 
 支持 iPhone Duo 姿态、华为设备预览，以及 HarmonyOS 和 Android 实测窗口。此目录提供 Agent Skill、可执行布局规则、几何校验和 Figma Desktop 开发插件。插件从一个或多个顶层原稿 Frame 生成可编辑的姿态稿，回读生成结果并输出 JSON 报告。
 
+> **Updated September 2026** — 已更新至 Apple Human Interface Guidelines for iPhone Duo（2026年9月9日发布），包含 iOS 27 Liquid Glass 与侧边轨道（Edge Rail）规范，以及经过 v2.0.1–v2.0.7 版本验证的 Figma Auto Layout 修复规则。
+
 ## Figma 插件
 
 面板效果见 [面板预览](./figma-plugin/preview/panel-light.png)。在 `./figma-plugin` 目录执行 `npm ci` 和 `npm run build`。在 Figma Desktop 的 Design 文件中，从 **Plugins → Development → Import plugin from manifest…** 导入 [manifest.json](./figma-plugin/manifest.json)。运行 **AdaptFlow 折叠屏适配**，在当前页选中一个或多个原稿 Frame（放在 Section 里也可以），用带姿态缩略图的卡片勾选目标后生成。先在「目标姿态」切换「苹果／华为」。华为预设用于预览，实测交付可在「自定义窗口」填写 HarmonyOS 窗口 JSON。生成时显示百分比进度与当前目标，缩放画布不会中断。多选时每个原稿使用同一组姿态，结果按原稿排成行。指定对话结果卡时单独选中该原稿。 [Figma 插件开发指南](https://developers.figma.com/docs/plugins/plugin-quickstart-guide/)
