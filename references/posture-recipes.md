@@ -1,10 +1,23 @@
 # iPhone Duo — Posture Recipes
 
-> Use this reference to reproduce the original project templates. For production adaptation, see [AdaptFlow rules](adaptflow-rules.md).
+> Use this reference to reproduce the original project templates. For production adaptation, see [AdaptFlow rules](adaptflow-rules.md). Updated with iOS 27 HIG specs (Sept 2026) and battle-tested layout rules (v2.0.1–v2.0.7).
 
-Each recipe gives the **Template** geometry, the content region, navigation placement, and fold handling. Labels: **Template** (measured), **Recommended** (project rule), **Unverified** (needs validation). Coordinates are screen-relative from the top-left.
+Each recipe gives the **Template** geometry, the content region, navigation placement, and fold handling. Labels: **Apple HIG** (official iOS 27), **Template** (measured), **Recommended** (project rule), **Unverified** (needs validation). Coordinates are screen-relative from the top-left.
 
-Quick reference:
+## iOS 27 Edge Rail Quick Reference — Apple HIG
+
+| Layout | Canvas | Edge Rail | Rail Margin | Content Width | Navigation |
+|---|---|---:|---:|---:|---|
+| Inner portrait | 669 × 951 | — (horizontal bars) | — | Full width | Bottom tab bar |
+| Inner landscape | 951 × 669 | 75 pt | 7 pt | 869 pt | Right rail |
+| Outer portrait | 466 × 678 | 73 pt | 11 pt | 382 pt | Right rail |
+| Outer landscape | 678 × 466 | 73 pt | 11 pt | 594 pt | Right rail |
+
+**Rail anatomy (top to bottom):** 37 pt camera/Dynamic Island → 30×30 pt Duo Status Ring → 48 pt Back button (`chevron.backward`) → 12 pt gap → 48 pt toolbar capsule → 48 pt tab capsule (ends 23 pt above bottom).
+
+**Edge Rail safe zone:** `safeRight = targetWidth - railWidth - railMargin - 20`. Outer Portrait safe right: 362 pt.
+
+## Template Quick Reference
 
 | Layout | Canvas | Top | Destinations | Fold band |
 |---|---|---|---|---|

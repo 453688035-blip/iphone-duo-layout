@@ -1,13 +1,15 @@
 # iPhone Duo — Dimensions & Tokens
 
-> These measurements describe the original project templates. See [AdaptFlow rules](adaptflow-rules.md) for runtime window geometry and Apple guidance.
+> These measurements describe the authoritative iPhone Duo specifications from the Apple Human Interface Guidelines (Sept 9, 2026) and battle-tested Figma plugin rules (v2.0.1–v2.0.7). See [AdaptFlow rules](adaptflow-rules.md) for runtime window geometry.
 
 ## Specification labels
 
 | Label | Meaning |
 |---|---|
-| **Template** | Measured from the supplied design templates. Authoritative for geometry. |
-| **Recommended** | A proposed project rule that extends the templates into a more complete specification. |
+| **Apple HIG** | Official Apple Human Interface Guidelines for iPhone Duo (Sept 9, 2026). Authoritative for behavior and patterns. |
+| **Apple Tech Specs** | Physical hardware specifications from Apple. Authoritative for hardware geometry. |
+| **Template** | Measured from the supplied design templates. Authoritative for Figma mockup geometry. |
+| **Recommended** | A proposed project rule that extends the specs into a more complete specification. |
 | **Unverified** | Requires additional design or runtime validation. |
 
 **MUST**, **SHOULD**, and **MAY** describe requirements *within this project*, not Apple platform requirements.
@@ -21,26 +23,116 @@
 
 ---
 
-## 1. Screen sizes — Template
+## 1. Screen sizes — Dual dimension systems
 
-| Display | Orientation | Width | Height |
-|---|---|---:|---:|
-| Inner | Landscape | 951 | 669 |
-| Inner | Portrait | 669 | 951 |
-| Outer | Landscape | 678 | 466 |
-| Outer | Portrait | 466 | 678 |
+iPhone Duo uses two official dimension systems. Each has a specific purpose:
+
+### 1.1 Official Logical / App Store / Safari 27.1 (default for UI design & HIG)
+
+Use these for UI design mockups, App Store screenshots, and Safari 27.1+ viewports.
+
+| Display | Orientation | Logical (pt) | Native @3x (px) |
+|---|---|---|---|
+| Outer | Portrait | 466 × 678 | 1398 × 2034 |
+| Outer | Landscape | 678 × 466 | 2034 × 1398 |
+| Inner | Portrait | 669 × 951 | 2007 × 2853 |
+| Inner | Landscape | 951 × 669 | 2853 × 2007 |
+
+### 1.2 Physical @3x (Apple Tech Specs & community hardware kit)
+
+Use these for hardware-accurate mockups and physical device specifications.
+
+| Display | Orientation | Logical (pt) | Native @3x (px) |
+|---|---|---|---|
+| Inner | Portrait | 626 × 890 | 1878 × 2670 |
+| Inner | Landscape | 890 × 626 | 2670 × 1878 |
+
+> **Note:** Inner 430 ppi, outer 460 ppi. Both are true @3x: design in points, export @3x.
+
+### 1.3 Screen corner radii — Apple HIG
+
+| Edge | Radius |
+|---|---:|
+| Inner display (all corners) | 43 pt |
+| Outer display (trailing corners) | 50 pt |
+| Outer display (hinge-side corners) | 3 pt |
+
+### 1.4 Core postures — Apple HIG
+
+| Posture | Canvas | Description |
+|---|---|---|
+| Outer Portrait | 466 × 678 | Closed device, portrait orientation |
+| Outer Landscape | 678 × 466 | Closed device, landscape orientation |
+| Inner Portrait | 669 × 951 (logical) / 626 × 890 (physical) | Open device, portrait orientation |
+| Inner Landscape | 951 × 669 (logical) / 890 × 626 (physical) | Open device, landscape orientation |
+| Book | 951 × 669 | Inner display folded on vertical axis |
+| Tent | 951 × 669 | Inner display in tent mode |
+| Split View | Varies | Two apps sharing inner display |
+| Arrangement View | Varies | Two views organized by display size |
 
 Folded variants **retain the corresponding inner-display canvas dimensions**. They introduce an *avoidance region* rather than reducing the entire screen size.
 
 ---
 
-## 2. Structural tokens — Template
+## 2. iOS 27 Liquid Glass & Trailing Edge Rail Specs — Apple HIG + Figma `Edge rails`
+
+iOS 27 on Duo moves chrome off the top and bottom and into **edge rails** on the trailing edge.
+
+### 2.1 Edge Rail geometry
+
+| Display | Rail Width | Margin | Content Width |
+|---|---:|---:|---:|
+| Outer Portrait | 73 pt | 11 pt | 382 pt (leading) |
+| Outer Landscape | 73 pt | 11 pt | 594 pt (leading) |
+| Inner Landscape | 75 pt | 7 pt | 869 pt (leading) |
+| Inner Portrait | — | — | Full width (horizontal bars) |
+
+**Inner Portrait exception:** Uses classic horizontal status bar at top + floating horizontal Liquid Glass Tab Bar at bottom. No vertical Edge Rail.
+
+### 2.2 Rail anatomy (top to bottom) — Outer/Landscape postures
+
+| Element | Size | Position |
+|---|---|---|
+| Camera / vertical Dynamic Island | 37 pt | Top-right (outer portrait), top-left (outer landscape) |
+| Time + Duo Status Ring | 30 × 30 pt | 270° battery arc wrapping 3-arc Wi-Fi + 4 cellular dots |
+| Liquid Glass Back button | 48 pt circular | `chevron.backward` SF Symbol |
+| Gap | 12 pt | — |
+| Liquid Glass toolbar capsule | 48 pt | `square.and.arrow.up` + `ellipsis.circle` |
+| Liquid Glass tab capsule | 48 pt | Ends 23 pt above bottom |
+
+> **Inner display camera:** Hidden under-display camera (no cutout visible until camera is active).
+
+### 2.3 Liquid Glass rules — Apple HIG
+
+1. **Glass belongs to the control layer only.** Tab bars, toolbars, buttons, menus, sheets, navigation, search. Never cards, list rows, or content containers.
+2. **Never stack glass on glass.** It renders muddy. Group related controls into one container with a single glass pass.
+3. **Design for both ends of the transparency slider.** iOS 27 Settings → Appearance runs from maximum transparency to maximum frosting. Never rely on the background showing through to carry meaning.
+4. **Let content stay prominent.** If the glass is the first thing you notice in a screenshot, there's too much of it.
+5. **Auto Light/Dark luminance adaptation.** Liquid Glass surface fills, strokes, and icon/label ink auto-adapt from canvas luminance (no manual theme toggle required).
+
+### 2.4 Icon fidelity — Recommended
+
+- Use authentic Apple SF Symbols SVG vectors (`figma.createNodeFromSvg` or vector paths), never crude hand-drawn shapes.
+- When extracting tabs from source frames, take 1 clean icon per tab (skipping `TEXT`, dividers, Home Indicator, and duplicates) with SF Symbol fallbacks.
+
+### 2.5 Clean visual output — Recommended
+
+- No yellow crease-zone annotation pills by default (crease guide off by default).
+- Optional subtle 1px dashed line only if explicitly requested by the user.
+
+---
+
+## 3. Structural tokens — Template
 
 | Token | Value | Application |
 |---|---:|---|
 | `page.margin` | 20 | Standard-page content margin |
 | `page.toolbar.height` | 84 | Standard top toolbar component |
-| `page.rail.width` | 84 | Standard vertical control rail |
+| `page.rail.width` | 84 | Standard vertical control rail (template) |
+| `edge.rail.outer.width` | 73 | iOS 27 HIG outer display edge rail |
+| `edge.rail.inner.width` | 75 | iOS 27 HIG inner landscape edge rail |
+| `edge.rail.outer.margin` | 11 | Outer edge rail margin |
+| `edge.rail.inner.margin` | 7 | Inner edge rail margin |
 | `page.bottomNavigation.height` | 95 | Inner portrait bottom navigation reservation |
 | `rail.group.width` | 48 | Typical vertical control-group width |
 | `sheet.edgeInset` | 8 | Typical sheet-to-screen edge inset; exceptions apply |
@@ -48,10 +140,11 @@ Folded variants **retain the corresponding inner-display canvas dimensions**. Th
 | `sheet.toolbar.height` | 76 | Regular sheet toolbar |
 | `sheet.rail.width` | 76 | Regular sheet side rail |
 | `fold.avoidance.width` | 40 | Total fold avoidance band |
+| `crease.position` | 445 | Horizontal at y = 445 (portrait), vertical at x = 445 (landscape) |
 
 These values have different purposes. A 48 pt control group is **not** equivalent to an 84 pt rail.
 
-## 3. Per-layout geometry — Template
+## 4. Per-layout geometry — Template
 
 ### 3.1 Inner display — Portrait (669 × 951)
 
@@ -66,7 +159,7 @@ These values have different purposes. A 48 pt control group is **not** equivalen
 
 Basic non-underlapping content rectangle: **x = 20 → 649**, **y = 84 → 856** → **629 × 772**. This is a structural starting point, not a requirement that every content view occupy the entire rectangle.
 
-### 3.2 Inner display — Landscape (951 × 669)
+### 4.2 Inner display — Landscape (951 × 669)
 
 - Right rail: **x = 867**, width **84**
 - Top toolbar component: height **84**
@@ -74,14 +167,14 @@ Basic non-underlapping content rectangle: **x = 20 → 649**, **y = 84 → 856**
 - Top-right reserved region: **84 × 119**
 - Readable content edge ends at **x = 847** when a 20 pt content-to-rail gap is applied *(the 20 pt gap is Recommended, not a measured guide)*.
 
-### 3.3 Outer display — Portrait (466 × 678)
+### 4.3 Outer display — Portrait (466 × 678)
 
 - Right rail: **x = 382**, width **84**
 - Left margin: **20**; top toolbar height: **84**
 - Top-right reserved region: **84 × 169**
 - Camera-related rail placeholder: **48 × 42** at rail-local **x = 12, y = 24**
 
-### 3.4 Outer display — Landscape (678 × 466)
+### 4.4 Outer display — Landscape (678 × 466)
 
 - Right rail: **x = 594**, width **84**
 - Left margin: **20**; top toolbar height: **84**
@@ -89,7 +182,7 @@ Basic non-underlapping content rectangle: **x = 20 → 649**, **y = 84 → 856**
 
 > The presence of a toolbar component does **not** guarantee that every variant contains a matching top safe-area guide. Content clearance MUST account for visible controls even when a guide is absent.
 
-## 4. Fold geometry — Template
+## 5. Fold geometry — Template
 
 | Orientation | Avoidance region | Fold axis |
 |---|---|---|
@@ -115,7 +208,7 @@ An optional additional comfort gap of **4 pt outside the band** places the neare
 
 ---
 
-## 5. Content spacing scale — Recommended
+## 6. Content spacing scale — Recommended
 
 | Spacing | Recommended use |
 |---:|---|
@@ -137,7 +230,7 @@ Use these values consistently rather than introducing arbitrary gaps. **Exceptio
 - Card padding and page margins are separate: a card aligned to the page margin may still require internal padding.
 - Long-form reading content SHOULD use a comfortable text-column width rather than stretching to fill all available space.
 
-## 6. Sheet geometry — Template
+## 7. Sheet geometry — Template
 
 | Layout | Sheet size | Position (x, y) | Edge relationship |
 |---|---|---|---|
@@ -164,7 +257,7 @@ Use these values consistently rather than introducing arbitrary gaps. **Exceptio
 - Sheet backgrounds MAY overlap the underlying page's navigation region.
 - A modal sheet MUST establish its own control and interaction region; underlying navigation MUST NOT remain accidentally tappable through a modal surface.
 
-## 7. Sheet internal layout — Template
+## 8. Sheet internal layout — Template
 
 | Element | Value |
 |---|---:|
@@ -203,7 +296,7 @@ The near-full-screen outer landscape sheet uses an **84 pt toolbar** and **84 pt
 
 The templates include glass/background and shadow layers, but this specification does **not** establish universal measured values for corner radius, shadow blur/opacity, scrim opacity, or material strength. Reuse the supplied surface treatment when matching the template; define and approve separate styling tokens before implementing a custom equivalent.
 
-## 8. Typography — Recommended (not measured by the templates)
+## 9. Typography — Recommended (not measured by the templates)
 
 The supplied templates do not specify type sizes. The scale below is a project proposal for content not covered by the measured geometry; validate against Dynamic Type.
 
@@ -221,13 +314,75 @@ Long-form reading content SHOULD use a comfortable text-column width rather than
 
 ---
 
-## 9. Materials & color — Unverified
+## 10. Materials & color — Unverified
 
 Corner radius, shadow blur/opacity, scrim opacity, and material strength are **not** established by the templates. Reuse the supplied surface treatment when matching the template; define and approve separate styling tokens before implementing a custom equivalent. Test contrast over both light and dark content beneath translucent materials.
 
 ---
 
-## 10. Figma variable collections
+## 11. Battle-Tested Figma Layout & Auto Layout Repair Rules (v2.0.1–v2.0.7)
+
+These rules were validated in Sherly's Figma plugin through versions 2.0.1–2.0.7 and represent production-proven layout handling.
+
+### 11.1 Safe legacy chrome detection
+
+Enforce strict height bounds to identify legacy iOS chrome without false positives:
+
+| Element | Maximum Height | Purpose |
+|---|---:|---|
+| Status bar | ≤ 68 pt | Avoid mistaking full-page wrapper as status bar |
+| Bottom tab bar | ≤ 115 pt | Avoid mistaking page content as tab bar |
+
+**Rule:** Recurse into full-page Auto Layout wrapper frames so a full-page wrapper is never mistakenly hidden as a status bar.
+
+### 11.2 Strict Edge Rail safe zone
+
+Enforce content safe zone to prevent foreground content from overlapping the trailing Edge Rail:
+
+```
+safeRight = targetWidth - railWidth - railMargin - 20
+```
+
+| Target | Rail Width | Rail Margin | Safe Right |
+|---|---:|---:|---:|
+| Outer Portrait (466 pt) | 73 pt | 11 pt | 362 pt |
+| Outer Landscape (678 pt) | 73 pt | 11 pt | 574 pt |
+| Inner Landscape (951 pt) | 75 pt | 7 pt | 849 pt |
+
+### 11.3 Shorter-frame vertical layout handling
+
+For targets where `targetHeight < sourceHeight` (e.g., 466×678, 678×466, 951×669, Book, Split):
+
+| Constraint | Rationale |
+|---|---|
+| **NEVER** compress `y` by `scaleY < 1` on scrollable mobile screens | Causes vertical text overlap |
+| **NEVER** flip nested Auto Layout children to `layoutPositioning = ABSOLUTE` | Causes hug-sized parent frames to collapse and `clipsContent = true` to hide headers/CTAs/images |
+| **KEEP** nested children inside their parent containers | Preserve `x/y/width/height`; lock Auto Layout frames to fixed source size where needed |
+| **SHIFT** root-level foreground content upward uniformly | After hiding legacy status bar: `newY = firstContentY - 22`; preserve 1:1 vertical spacing |
+| **CLIP** overflow naturally at the bottom | Use `clipsContent = true` on the target frame |
+
+### 11.4 Narrow-width horizontal collision guard
+
+For targets where `safeRight < sourceWidth` (e.g., Outer Portrait 466×678 where `safeRight ≤ 362pt`):
+
+| Element | Rule |
+|---|---|
+| Side-by-side images | Scale proportionally with locked aspect ratio (`width` & `height` together) |
+| Short CTA pills (e.g., "Start") | Preserve compact width; do not stretch |
+| Hairline dividers | Maintain `>= 8pt` below text above |
+| Same-row siblings | Enforce `>= 12pt` horizontal clearance |
+
+### 11.5 Full-bleed image backgrounds
+
+| Rule | Implementation |
+|---|---|
+| Keep `scaleMode: 'FILL'` on widened hero/card `IMAGE` fills | Images never leave empty gaps when window widens |
+| Check all four edges for coverage | Background must cover entire target frame |
+| Preserve image cropping intent | Center point maintained during scale |
+
+---
+
+## 12. Figma variable collections
 
 | Collection | Mode axis | Modes |
 |---|---|---|

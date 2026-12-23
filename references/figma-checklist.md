@@ -1,13 +1,35 @@
 # iPhone Duo — Figma Checklist & QA Rubric
 
-> Use this reference to reproduce the original project templates. For production adaptation, see [AdaptFlow rules](adaptflow-rules.md).
+> Use this reference to reproduce the original project templates. For production adaptation, see [AdaptFlow rules](adaptflow-rules.md). Updated with iOS 27 HIG specs (Sept 2026) and battle-tested layout rules (v2.0.1–v2.0.7).
 
-Use this when building or reviewing Duo layouts in Figma (or code). Labels: **Template** (measured), **Recommended** (project rule), **Unverified** (needs validation). Run the acceptance checklist before handoff.
+Use this when building or reviewing Duo layouts in Figma (or code). Labels: **Apple HIG** (official), **Template** (measured), **Recommended** (project rule), **Unverified** (needs validation). Run the acceptance checklist before handoff.
 
 ## Build gates (Figma)
 
+### Canvas & dimensions
+
 - [ ] Frame matches the selected **Template** canvas: inner landscape 951 × 669 · inner portrait 669 × 951 · outer landscape 678 × 466 · outer portrait 466 × 678.
+- [ ] Physical @3x dimensions only used for hardware mockups: inner portrait 626 × 890 · inner landscape 890 × 626.
+- [ ] Screen corner radii match Apple HIG: inner **43 pt** (all corners) · outer **50 pt** (trailing) / **3 pt** (hinge).
 - [ ] Bezel/shadow/decorative camera artwork excluded from screen dimensions.
+
+### iOS 27 Edge Rail (Liquid Glass)
+
+- [ ] **Outer/Landscape Edge Rail:** 73 pt width with 11 pt margin. Content width: outer-portrait 382 pt · outer-landscape 594 pt.
+- [ ] **Inner Landscape Edge Rail:** 75 pt width with 7 pt margin. Content width: 869 pt.
+- [ ] **Inner Portrait:** Uses horizontal bars (no edge rail). Classic status bar at top + floating Liquid Glass Tab Bar at bottom.
+- [ ] Rail anatomy correct (top to bottom): 37 pt camera/Dynamic Island → 30×30 pt Duo Status Ring → 48 pt Back button → 12 pt gap → 48 pt toolbar capsule → 48 pt tab capsule (ends 23 pt above bottom).
+- [ ] **Edge Rail safe zone enforced:** `safeRight = targetWidth - railWidth - railMargin - 20`. No foreground content overlaps trailing Edge Rail.
+
+### Liquid Glass rules
+
+- [ ] Glass applied to control layer only (tab bars, toolbars, buttons, menus, sheets, navigation, search). Never cards, list rows, or content containers.
+- [ ] No glass stacked on glass (renders muddy).
+- [ ] Icons use authentic SF Symbol SVG vectors, never crude hand-drawn shapes.
+- [ ] No yellow crease-zone annotation pills (optional subtle 1px dashed line only if explicitly requested).
+
+### Legacy compatibility
+
 - [ ] Top toolbar height = **84**; page margin = **20**.
 - [ ] Inner portrait template with bottom tabs: reservation y = 856, height **95**, tab component 409 × 95 @ (130, 856). For a generated preset without bottom navigation, check the 24 pt project Home area and the final scroll item.
 - [ ] Landscape/outer: right rail width **84** at the template x (inner-landscape 867 · outer-portrait 382 · outer-landscape 594).
@@ -17,6 +39,16 @@ Use this when building or reviewing Duo layouts in Figma (or code). Labels: **Te
 - [ ] Insets not double-counted; overlapping reservations treated as a union.
 - [ ] Scrollable content has end padding so the last interactive item clears floating navigation.
 - [ ] Auto Layout used for real containment; Fill Container only where the parent supports it; guides are documentation, not constraints.
+
+### Battle-tested layout rules (v2.0.1–v2.0.7)
+
+- [ ] Legacy chrome detection uses strict height bounds: status bar ≤ 68 pt, bottom tab bar ≤ 115 pt.
+- [ ] Full-page Auto Layout wrappers not mistakenly hidden as status bars (recursive check).
+- [ ] For shorter targets (`targetHeight < sourceHeight`): no y compression by scaleY < 1; no nested Auto Layout children flipped to `layoutPositioning = ABSOLUTE`.
+- [ ] Root-level foreground content shifted uniformly upward (`firstContentY - 22`) after hiding legacy status bar.
+- [ ] For narrow targets (`safeRight < sourceWidth`): side-by-side images scaled proportionally with locked aspect ratio.
+- [ ] Short CTA pills preserve compact width; hairline dividers maintain ≥ 8 pt below text; same-row siblings have ≥ 12 pt horizontal clearance.
+- [ ] Full-bleed IMAGE fills keep `scaleMode: 'FILL'` when window widens.
 
 ## Acceptance checklist
 
